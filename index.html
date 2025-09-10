@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Tamaño de Posición (Banner)</title>
+    <style>
+        /* Estilos Generales */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5; /* Fondo neutro para resaltar la calculadora */
+        }
+
+        /* Contenedor Principal del Banner */
+        .calculator-container {
+            width: 1280px;
+            height: 150px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-around; /* Distribuye el espacio entre los elementos */
+            padding: 0 40px;
+            box-sizing: border-box;
+        }
+
+        /* Contenedor para los campos de entrada */
+        .inputs-wrapper {
+            display: flex;
+            gap: 30px; /* Espacio entre cada campo de entrada */
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        input[type="number"] {
+            font-size: 16px;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            width: 140px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #007aff;
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.2);
+        }
+        
+        /* Botón de Cálculo */
+        #calculateBtn {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background-color: #007aff; /* Un azul vibrante */
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        #calculateBtn:hover {
+            background-color: #005ecb;
+        }
+
+        /* Separador Visual */
+        .separator {
+            width: 1px;
+            height: 60%;
+            background-color: #e0e0e0;
+        }
+
+        /* Contenedor para los resultados */
+        .results-wrapper {
+            display: flex;
+            gap: 40px;
+            text-align: left;
+        }
+        
+        .result-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #111;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="inputs-wrapper">
+            <div class="input-group">
+                <label for="balance">Balance de Cuenta ($)</label>
+                <input type="number" id="balance" value="10000">
+            </div>
+            <div class="input-group">
+                <label for="risk">Riesgo (%)</label>
+                <input type="number" id="risk" value="1" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="stopLoss">Stop Loss (pips)</label>
+                <input type="number" id="stopLoss" value="25" step="1">
+            </div>
+        </div>
+        
+        <button id="calculateBtn">Calcular</button>
+
+        <div class="separator"></div>
+
+        <div class="results-wrapper">
+            <div class="result-box">
+                <span class="result-label">Riesgo Total</span>
+                <span class="result-value"><span id="riskAmount">0.00</span> $</span>
+            </div>
+            <div class="result-box">
+                <span class="result-label">Tamaño Posición</span>
+                <span class="result-value"><span id="positionSize">0.00</span> lots</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Referencias a los elementos del DOM
+            const balanceInput = document.getElementById('balance');
+            const riskInput = document.getElementById('risk');
+            const stopLossInput = document.getElementById('stopLoss');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const riskAmountSpan = document.getElementById('riskAmount');
+            const positionSizeSpan = document.getElementById('positionSize');
+
+            // Función principal para calcular
+            function calculatePositionSize() {
+                const balance = parseFloat(balanceInput.value);
+                const riskPercent = parseFloat(riskInput.value);
+                const stopLossPips = parseFloat(stopLossInput.value);
+
+                // Validación para evitar errores
+                if (isNaN(balance) || isNaN(riskPercent) || isNaN(stopLossPips) || stopLossPips <= 0) {
+                    riskAmountSpan.textContent = '---';
+                    positionSizeSpan.textContent = '---';
+                    return;
+                }
+
+                // Fórmulas de Cálculo
+                const riskAmount = balance * (riskPercent / 100);
+                const valuePerPip = riskAmount / stopLossPips;
+                const pipValuePerStandardLot = 10; // Asumiendo $10/pip para 1 lote estándar
+                const positionSize = valuePerPip / pipValuePerStandardLot;
+
+                // Actualizar la interfaz
+                riskAmountSpan.textContent = riskAmount.toFixed(2);
+                positionSizeSpan.textContent = positionSize.toFixed(3);
+            }
+
+            // Event Listeners
+            calculateBtn.addEventListener('click', calculatePositionSize);
+            
+            // También calcula en tiempo real al cambiar cualquier valor
+            balanceInput.addEventListener('input', calculatePositionSize);
+            riskInput.addEventListener('input', calculatePositionSize);
+            stopLossInput.addEventListener('input', calculatePositionSize);
+
+            // Realizar el primer cálculo al cargar la página
+            calculatePositionSize();
+        });
+    </script>
+</body>
+</html>
